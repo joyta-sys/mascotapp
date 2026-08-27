@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mascotapp/services/auth_service.dart';
+import 'package:mascotapp/widgets/app_logo.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -18,7 +19,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final TextEditingController _nombreController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
+  final TextEditingController _confirmPasswordController =
+      TextEditingController();
   final TextEditingController _telefonoController = TextEditingController();
   final TextEditingController _ciudadController = TextEditingController();
   final TextEditingController _departamentoController = TextEditingController();
@@ -55,10 +57,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
       // Registro exitoso
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('¡Registro exitoso! Por favor, verifica tu correo electrónico.'),
+          content: Text(
+            '¡Registro exitoso! Por favor, verifica tu correo electrónico.',
+          ),
           backgroundColor: Colors.green,
         ),
       );
+
       // Limpiar campos después del registro
       _nombreController.clear();
       _emailController.clear();
@@ -67,6 +72,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _telefonoController.clear();
       _ciudadController.clear();
       _departamentoController.clear();
+
+      Navigator.pushReplacementNamed(context, '/login');
     } else {
       // Error en el registro
       ScaffoldMessenger.of(context).showSnackBar(
@@ -94,22 +101,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Logo o icono
-              const Icon(
-                Icons.pets,
-                size: 80,
-                color: Colors.green,
-              ),
-              const SizedBox(height: 10),
-              const Text(
-                'MascotApp',
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.green,
-                ),
-                textAlign: TextAlign.center,
-              ),
+              const AppLogo(size: 80),
               const SizedBox(height: 30),
 
               // Nombre completo
@@ -145,7 +137,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   if (value == null || value.isEmpty) {
                     return 'Por favor ingresa tu correo';
                   }
-                  if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
+                  if (!RegExp(
+                    r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+                  ).hasMatch(value)) {
                     return 'Ingresa un correo válido';
                   }
                   return null;
@@ -245,7 +239,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   prefixIcon: const Icon(Icons.lock),
                   suffixIcon: IconButton(
                     icon: Icon(
-                      _obscurePassword ? Icons.visibility : Icons.visibility_off,
+                      _obscurePassword
+                          ? Icons.visibility
+                          : Icons.visibility_off,
                     ),
                     onPressed: () {
                       setState(() {
@@ -308,10 +304,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           color: Colors.white,
                         ),
                       )
-                    : const Text(
-                        'Registrarse',
-                        style: TextStyle(fontSize: 18),
-                      ),
+                    : const Text('Registrarse', style: TextStyle(fontSize: 18)),
               ),
               const SizedBox(height: 20),
 
@@ -322,8 +315,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const Text('¿Ya tienes cuenta?'),
                   TextButton(
                     onPressed: () {
-                      // TODO: Navegar a LoginScreen
-                      Navigator.pop(context);
+                      Navigator.pushReplacementNamed(
+                        context,
+                        '/login',
+                      ); // 👈 Cambiado
                     },
                     child: const Text(
                       'Iniciar Sesión',

@@ -14,7 +14,6 @@ class AuthService {
     required String departamento,
   }) async {
     try {
-      // 1. Registrar en Supabase Auth
       final AuthResponse response = await _supabase.auth.signUp(
         email: email,
         password: password,
@@ -31,12 +30,15 @@ class AuthService {
         throw Exception('Error al crear el usuario');
       }
 
-      // 2. El usuario se crea automáticamente en la tabla `usuarios`
-      // gracias a la función de Supabase (trigger)
+      final bool requiresConfirmation = response.user?.confirmedAt == null;
+
       return {
         'success': true,
         'user': response.user,
-        'message': 'Usuario registrado exitosamente',
+        'requiresConfirmation': requiresConfirmation,
+        'message': requiresConfirmation
+            ? 'Registro exitoso. Revisa tu correo para confirmar tu cuenta.'
+            : 'Usuario registrado exitosamente.',
       };
     } catch (e) {
       return {
@@ -87,5 +89,31 @@ class AuthService {
   // Verificar si el usuario está autenticado
   bool isAuthenticated() {
     return _supabase.auth.currentUser != null;
+  }
+
+  // ✅ Actualizar contraseña usando token de recuperación
+  Future<Map<String, dynamic>> updatePasswordWithToken({
+    required String accessToken,
+    required String newPassword,
+  }) async {
+    try {
+      // Establecer la sesión con el token de acceso
+      await _supabase.auth.setSession(accessToken);
+      
+      // Actualizar la contraseña
+      await _supabase.auth.updateUser(
+        UserAttributes(password: newPassword),
+      );
+      
+      return {
+        'success': true,
+        'message': 'Contraseña actualizada exitosamente',
+      };
+    } catch (e) {
+      return {
+        'success': false,
+        'message': 'Error al actualizar la contraseña: $e',
+      };
+    }
   }
 }
